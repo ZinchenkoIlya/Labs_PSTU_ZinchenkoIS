@@ -22,5 +22,10 @@
 | 6  | Строки                                                       | 16.11.2026         | ✅           |
 | 7.1 | Перегрузка функций в Си++                                    | 17.11.2026         | ✅            |
 | 7.2 | Функции с переменным числом параметров                       | 17.11.2026         | ✅            |
+| 8 | Блоковый ввод-вывод                       |          |             |
+| 9 | Строковый ввод-вывод                      |          |             |
+| 10 | Динамические массивы                       | 24.11.2026         | ✅            |
+| 11 |Информационные динамические структуры                       |          |            |
+
 
 ![](https://sun9-50.vkuserphoto.ru/s/v1/ig2/jxIXDhQoKZE3F1kDKvSpqfqUjUIDHOSM3LfVjNVRWkRW6lXtplqeQaVUHuWMaQyouewBDHSgiM7ZWStXI2VeUgQ_.jpg?quality=95&as=32x32,48x49,72x73,108x109,160x162,240x243,360x364,480x485,540x546,638x645&from=bu&u=vRRh2Gk2GoT0oecNKSlxnGSqY5URzv2llbq52288h7o&cs=638x0)

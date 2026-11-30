@@ -57,27 +57,6 @@ void insertAt(Node*& top, int index, int val)
     cur->next = newNode;
 }
 
-// Вставка перед узлом с заданным значением
-void insertBefore(Node*& top, int target, int val)
-{
-    if (!top)
-        return;
-    if (top->data == target)
-    {
-        pushFront(top, val);
-        return;
-    }
-    Node* cur = top;
-    while (cur->next && cur->next->data != target)
-        cur = cur->next;
-    if (cur->next)
-    {
-        Node* newNode = createNode(val);
-        newNode->next = cur->next;
-        cur->next = newNode;
-    }
-}
-
 // Вставка после узла с заданным индексом
 void insertAfter(Node* top, int index, int val)
 {
@@ -114,20 +93,6 @@ void removeAt(Node*& top, int index)
         cur->next = temp->next;
         delete temp;
     }
-}
-
-// Добавить узлы, начиная с индекса
-void addKFromIndex(Node*& top, int index, int k)
-{
-    for (int i = 0; i < k; i++)
-        insertAt(top, index + i, 100 + i);
-}
-
-// Удалить узлы, начиная с индекса
-void removeKFromIndex(Node*& top, int index, int k)
-{
-    for (int i = 0; i < k; i++)
-        removeAt(top, index);
 }
 
 // Сортировка методом вставки

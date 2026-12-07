@@ -18,7 +18,7 @@ Node* createNode(int val)
     return node;
 }
 
-// Добавление в конец очереди (enqueue)
+// Добавление в конец очереди
 void pushBack(Node*& head, Node*& tail, int val)
 {
     Node* newNode = createNode(val);
@@ -31,14 +31,36 @@ void pushBack(Node*& head, Node*& tail, int val)
     tail = newNode;
 }
 
-// Добавление в начало (для демонстрации, аналогично pushFront)
+void popFront(Node*& head, Node*& tail, int& outVal)
+{
+    if (!head) return;
+    outVal = head->data;
+    Node* temp = head;
+    head = head->next;
+    if (!head) tail = nullptr;
+    delete temp;
+}
+
+// Добавление узла в начало 
 void pushFront(Node*& head, Node*& tail, int val)
 {
-    Node* newNode = createNode(val);
-    newNode->next = head;
-    head = newNode;
-    if (!tail)
-        tail = newNode;
+    if (!head)
+    {
+        pushBack(head, tail, val);
+        return;
+    }
+
+    pushBack(head, tail, val);
+    int size = 0;
+    Node* cur = head;
+    while (cur) { size++; cur = cur->next; }
+
+    for (int i = 0; i < size - 1; i++)
+    {
+        int tempVal;
+        popFront(head, tail, tempVal); 
+        pushBack(head, tail, tempVal); 
+    }
 }
 
 // Добавление по индексу
@@ -81,13 +103,10 @@ void removeAt(Node*& head, Node*& tail, int index)
 {
     if (!head)
         return;
-    if (index == 0)
+    if (index <= 0)
     {
-        Node* temp = head;
-        head = head->next;
-        if (!head)
-            tail = nullptr;
-        delete temp;
+        int dummy;
+        popFront(head, tail, dummy);
         return;
     }
     Node* cur = head;

@@ -9,6 +9,14 @@ struct Node
     Node* next;
 };
 
+// Структура очереди
+struct Queue
+{
+    Node* head = nullptr; // начало очереди
+    Node* tail = nullptr; // конец очереди
+    int size = 0;
+};
+
 // Создание нового узла
 Node* createNode(int val)
 {
@@ -18,75 +26,93 @@ Node* createNode(int val)
     return node;
 }
 
+// Создание (инициализация) очереди
+Queue createQueue()
+{
+    Queue q;
+    q.head = nullptr;
+    q.tail = nullptr;
+    q.size = 0;
+    return q;
+}
+
+bool isEmpty(const Queue& q)
+{
+    return q.head == nullptr;
+}
+
 // Добавление в конец очереди
-void pushBack(Node*& head, Node*& tail, int val)
+void pushBack(Queue& q, int val)
 {
     Node* newNode = createNode(val);
-    if (!head)
+    if (!q.head)
     {
-        head = tail = newNode;
+        q.head = q.tail = newNode;
+        q.size++;
         return;
     }
-    tail->next = newNode;
-    tail = newNode;
+    q.tail->next = newNode;
+    q.tail = newNode;
+    q.size++;
 }
 
-void popFront(Node*& head, Node*& tail, int& outVal)
+// Извлечение из начала очереди
+void popFront(Queue& q, int& outVal)
 {
-    if (!head) return;
-    outVal = head->data;
-    Node* temp = head;
-    head = head->next;
-    if (!head) tail = nullptr;
+    if (!q.head) return;
+    outVal = q.head->data;
+    Node* temp = q.head;
+    q.head = q.head->next;
+    if (!q.head) q.tail = nullptr;
     delete temp;
+    q.size--;
 }
 
-// Добавление узла в начало 
-void pushFront(Node*& head, Node*& tail, int val)
+// Добавление узла в начало
+void pushFront(Queue& q, int val)
 {
-    if (!head)
+    if (!q.head)
     {
-        pushBack(head, tail, val);
+        pushBack(q, val);
         return;
     }
 
-    pushBack(head, tail, val);
-    int size = 0;
-    Node* cur = head;
-    while (cur) { size++; cur = cur->next; }
+    pushBack(q, val);
+    int count = q.size;
 
-    for (int i = 0; i < size - 1; i++)
+    for (int i = 0; i < count - 1; i++)
     {
         int tempVal;
-        popFront(head, tail, tempVal); 
-        pushBack(head, tail, tempVal); 
+        popFront(q, tempVal);
+        pushBack(q, tempVal);
     }
 }
 
 // Добавление по индексу
-void insertAt(Node*& head, Node*& tail, int index, int val)
+void insertAt(Queue& q, int index, int val)
 {
-    if (index <= 0 || !head)
+    if (index <= 0 || !q.head)
     {
-        pushFront(head, tail, val);
+        pushFront(q, val);
         return;
     }
-    Node* cur = head;
+    Node* cur = q.head;
     for (int i = 0; i < index - 1 && cur->next; i++)
         cur = cur->next;
     Node* newNode = createNode(val);
     newNode->next = cur->next;
     cur->next = newNode;
     if (newNode->next == nullptr)
-        tail = newNode;
+        q.tail = newNode;
+    q.size++;
 }
 
 // Вставка после узла с заданным индексом
-void insertAfter(Node*& head, Node*& tail, int index, int val)
+void insertAfter(Queue& q, int index, int val)
 {
-    if (index < 0 || !head)
+    if (index < 0 || !q.head)
         return;
-    Node* cur = head;
+    Node* cur = q.head;
     for (int i = 0; i < index && cur; i++)
         cur = cur->next;
     if (!cur)
@@ -95,40 +121,93 @@ void insertAfter(Node*& head, Node*& tail, int index, int val)
     newNode->next = cur->next;
     cur->next = newNode;
     if (newNode->next == nullptr)
-        tail = newNode;
+        q.tail = newNode;
+    q.size++;
+}
+
+// Вставка ПОСЛЕ узла с заданным значением
+void insertAfterValue(Queue& q, int target, int val)
+{
+    Node* cur = q.head;
+    while (cur && cur->data != target)
+        cur = cur->next;
+
+    if (!cur)
+    {
+        cout << "Элемент со значением " << target << " не найден!\n";
+        return;
+    }
+
+    Node* newNode = createNode(val);
+    newNode->next = cur->next;
+    cur->next = newNode;
+    if (newNode->next == nullptr)
+        q.tail = newNode;
+    q.size++;
+}
+
+// Вставка ПЕРЕД узлом с заданным значением
+void insertBeforeValue(Queue& q, int target, int val)
+{
+    if (!q.head)
+    {
+        cout << "Очередь пуста!\n";
+        return;
+    }
+    if (q.head->data == target)
+    {
+        pushFront(q, val);
+        return;
+    }
+
+    Node* cur = q.head;
+    while (cur->next && cur->next->data != target)
+        cur = cur->next;
+
+    if (!cur->next)
+    {
+        cout << "Элемент со значением " << target << " не найден!\n";
+        return;
+    }
+
+    Node* newNode = createNode(val);
+    newNode->next = cur->next;
+    cur->next = newNode;
+    q.size++;
 }
 
 // Удаление узла по индексу
-void removeAt(Node*& head, Node*& tail, int index)
+void removeAt(Queue& q, int index)
 {
-    if (!head)
+    if (!q.head)
         return;
     if (index <= 0)
     {
         int dummy;
-        popFront(head, tail, dummy);
+        popFront(q, dummy);
         return;
     }
-    Node* cur = head;
+    Node* cur = q.head;
     for (int i = 0; i < index - 1 && cur; i++)
         cur = cur->next;
     if (cur && cur->next)
     {
         Node* temp = cur->next;
         cur->next = temp->next;
-        if (temp == tail)
-            tail = cur;
+        if (temp == q.tail)
+            q.tail = cur;
         delete temp;
+        q.size--;
     }
 }
 
 // Сортировка методом вставки (по возрастанию)
-void sortInsertion(Node*& head, Node*& tail)
+void sortInsertion(Queue& q)
 {
-    if (!head || !head->next)
+    if (!q.head || !q.head->next)
         return;
     Node* sorted = nullptr;
-    Node* cur = head;
+    Node* cur = q.head;
     while (cur)
     {
         Node* next = cur->next;
@@ -147,23 +226,23 @@ void sortInsertion(Node*& head, Node*& tail)
         }
         cur = next;
     }
-    head = sorted;
+    q.head = sorted;
     // восстанавливаем tail
-    tail = head;
-    while (tail && tail->next)
-        tail = tail->next;
+    q.tail = q.head;
+    while (q.tail && q.tail->next)
+        q.tail = q.tail->next;
 }
 
 // Вывод очереди
-void print(Node* head)
+void print(const Queue& q)
 {
-    cout << "Queue (начало слева, конец справа): ";
-    if (!head)
+    cout << "Queue (начало слева, конец справа, размер " << q.size << "): ";
+    if (!q.head)
     {
         cout << "пусто\n\n";
         return;
     }
-    Node* cur = head;
+    Node* cur = q.head;
     while (cur)
     {
         cout << cur->data;
@@ -175,23 +254,23 @@ void print(Node* head)
 }
 
 // Удаление всей очереди
-void clear(Node*& head, Node*& tail)
+void clear(Queue& q)
 {
-    while (head)
+    while (q.head)
     {
-        Node* temp = head;
-        head = head->next;
+        Node* temp = q.head;
+        q.head = q.head->next;
         delete temp;
     }
-    tail = nullptr;
+    q.tail = nullptr;
+    q.size = 0;
 }
 
 int main()
 {
     setlocale(LC_ALL, ".UTF8");
 
-    Node* head = nullptr; // начало очереди
-    Node* tail = nullptr; // конец очереди
+    Queue queue = createQueue();
 
     int n;
     cout << "Введите количество узлов очереди: ";
@@ -203,48 +282,66 @@ int main()
     {
         int temp;
         cin >> temp;
-        pushBack(head, tail, temp);
+        pushBack(queue, temp);
     }
 
     cout << "Исходная очередь:\n";
-    print(head);
+    print(queue);
 
     int start;
     cout << "Введите значение узла, который будет добавлен в начало: ";
     cin >> start;
-    pushFront(head, tail, start);
-    print(head);
+    pushFront(queue, start);
+    print(queue);
 
     int end;
     cout << "Введите значение узла, который будет добавлен в конец: ";
     cin >> end;
-    pushBack(head, tail, end);
-    print(head);
+    pushBack(queue, end);
+    print(queue);
 
     int idx, valIdx;
     cout << "Введите индекс, по которому будет добавлен узел: ";
     cin >> idx;
     cout << "Введите значение узла: ";
     cin >> valIdx;
-    insertAt(head, tail, idx, valIdx);
+    insertAt(queue, idx, valIdx);
     cout << "После добавления по индексу:\n";
-    print(head);
+    print(queue);
 
     int afterIndex, afterValue;
     cout << "Введите индекс узла, после которого будет добавлен ещё один узел: ";
     cin >> afterIndex;
     cout << "Введите значение узла, который будет добавлен: ";
     cin >> afterValue;
-    insertAfter(head, tail, afterIndex, afterValue);
-    print(head);
+    insertAfter(queue, afterIndex, afterValue);
+    print(queue);
 
     int beforeIndex, beforeValue;
     cout << "Введите индекс узла, перед которым будет добавлен ещё один узел: ";
     cin >> beforeIndex;
     cout << "Введите значение узла, который будет добавлен: ";
     cin >> beforeValue;
-    insertAt(head, tail, beforeIndex, beforeValue);
-    print(head);
+    insertAt(queue, beforeIndex, beforeValue);
+    print(queue);
+
+    // --- Вставка ПОСЛЕ и ПЕРЕД заданным значением ---
+    int afterTarget, valAfterTarget;
+    cout << "Введите значение узла, ПОСЛЕ которого будет добавлен новый узел: ";
+    cin >> afterTarget;
+    cout << "Введите значение нового узла: ";
+    cin >> valAfterTarget;
+    insertAfterValue(queue, afterTarget, valAfterTarget);
+    print(queue);
+
+    int beforeTarget, valBeforeTarget;
+    cout << "Введите значение узла, ПЕРЕД которым будет добавлен новый узел: ";
+    cin >> beforeTarget;
+    cout << "Введите значение нового узла: ";
+    cin >> valBeforeTarget;
+    insertBeforeValue(queue, beforeTarget, valBeforeTarget);
+    print(queue);
+    // ------------------------------------------------
 
     int s_e, count_e;
     cout << "Введите индекс узла, начиная с которого будут удалены несколько узлов: ";
@@ -252,9 +349,9 @@ int main()
     cout << "Введите количество узлов, которые будут удалены: ";
     cin >> count_e;
     for (int i = 0; i < count_e; i++)
-        removeAt(head, tail, s_e);
+        removeAt(queue, s_e);
 
-    print(head);
+    print(queue);
 
     int s_p, count_p;
     cout << "Введите индекс узла, после которого будут добавлены ещё несколько узлов: ";
@@ -266,15 +363,15 @@ int main()
         int temp;
         cout << "Введите значение узла, который будет добавлен: ";
         cin >> temp;
-        insertAfter(head, tail, s_p, temp);
+        insertAfter(queue, s_p, temp);
         s_p++;
     }
-    print(head);
+    print(queue);
 
     cout << "Очередь, отсортированная методом вставки:\n";
-    sortInsertion(head, tail);
-    print(head);
+    sortInsertion(queue);
+    print(queue);
 
-    clear(head, tail);
+    clear(queue);
     return 0;
 }

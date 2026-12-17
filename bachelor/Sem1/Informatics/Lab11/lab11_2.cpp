@@ -9,6 +9,13 @@ struct Node
     Node* next;
 };
 
+// Структура стека
+struct Stack
+{
+    Node* top = nullptr;
+    int size = 0;
+};
+
 // Создание нового узла
 Node* createNode(int val)
 {
@@ -18,73 +25,126 @@ Node* createNode(int val)
     return node;
 }
 
-// Добавление в начало
-void pushFront(Node*& top, int val)
+// Создание (инициализация) стека
+Stack createStack()
 {
-    Node* newNode = createNode(val);
-    newNode->next = top;
-    top = newNode;
+    Stack s;
+    s.top = nullptr;
+    s.size = 0;
+    return s;
 }
 
-// Добавление в конец
-void pushBack(Node*& top, int val)
+bool isEmpty(const Stack& s)
+{
+    return s.top == nullptr;
+}
+
+// Добавление в начало (вершину)
+void pushFront(Stack& s, int val)
 {
     Node* newNode = createNode(val);
-    if (!top)
+    newNode->next = s.top;
+    s.top = newNode;
+    s.size++;
+}
+
+// Добавление в конец (дно)
+void pushBack(Stack& s, int val)
+{
+    Node* newNode = createNode(val);
+    if (!s.top)
     {
-        top = newNode;
+        s.top = newNode;
+        s.size++;
         return;
     }
-    Node* cur = top;
+    Node* cur = s.top;
     while (cur->next)
         cur = cur->next;
     cur->next = newNode;
+    s.size++;
 }
 
 // Добавление по индексу
-void insertAt(Node*& top, int index, int val)
+void insertAt(Stack& s, int index, int val)
 {
-    if (index <= 0 || !top)
+    if (index <= 0 || !s.top)
     {
-        pushFront(top, val);
+        pushFront(s, val);
         return;
     }
-    Node* cur = top;
+    Node* cur = s.top;
     for (int i = 0; i < index - 1 && cur->next; i++)
         cur = cur->next;
     Node* newNode = createNode(val);
     newNode->next = cur->next;
     cur->next = newNode;
+    s.size++;
 }
 
-// Вставка после узла с заданным индексом
-void insertAfter(Node* top, int index, int val)
+// Вставка ПОСЛЕ узла с заданным значением
+void insertAfterValue(Stack& s, int target, int val)
 {
-    if (index < 0 || !top)
-        return;
-    Node* cur = top;
-    for (int i = 0; i < index && cur; i++)
+    Node* cur = s.top;
+    while (cur && cur->data != target)
         cur = cur->next;
+
     if (!cur)
+    {
+        cout << "Элемент со значением " << target << " не найден!\n";
         return;
+    }
+
     Node* newNode = createNode(val);
     newNode->next = cur->next;
     cur->next = newNode;
+    s.size++;
+}
+
+// Вставка ПЕРЕД узлом с заданным значением
+void insertBeforeValue(Stack& s, int target, int val)
+{
+    if (!s.top)
+    {
+        cout << "Стек пуст!\n";
+        return;
+    }
+    if (s.top->data == target)
+    {
+        pushFront(s, val);
+        return;
+    }
+
+    Node* cur = s.top;
+    while (cur->next && cur->next->data != target)
+        cur = cur->next;
+
+    if (!cur->next)
+    {
+        cout << "Элемент со значением " << target << " не найден!\n";
+        return;
+    }
+
+    Node* newNode = createNode(val);
+    newNode->next = cur->next;
+    cur->next = newNode;
+    s.size++;
 }
 
 // Удаление узла по индексу
-void removeAt(Node*& top, int index)
+void removeAt(Stack& s, int index)
 {
-    if (!top)
+    if (!s.top || index < 0)
         return;
     if (index == 0)
     {
-        Node* temp = top;
-        top = top->next;
+        Node* temp = s.top;
+        s.top = s.top->next;
         delete temp;
+        s.size--;
         return;
     }
-    Node* cur = top;
+    Node* cur = s.top;
     for (int i = 0; i < index - 1 && cur; i++)
         cur = cur->next;
     if (cur && cur->next)
@@ -92,16 +152,36 @@ void removeAt(Node*& top, int index)
         Node* temp = cur->next;
         cur->next = temp->next;
         delete temp;
+        s.size--;
     }
 }
 
-// Сортировка методом вставки
-void sortInsertion(Node*& top)
+// Добавить K элементов, начиная с заданного индекса
+void addKFromIndex(Stack& s, int index, int k)
 {
-    if (!top || !top->next)
+    for (int i = 0; i < k; i++)
+    {
+        int val;
+        cout << "Введите значение элемента " << i + 1 << ": ";
+        cin >> val;
+        insertAt(s, index + i, val);
+    }
+}
+
+// Удалить K элементов, начиная с заданного индекса
+void removeKFromIndex(Stack& s, int index, int k)
+{
+    for (int i = 0; i < k; i++)
+        removeAt(s, index);
+}
+
+// Сортировка методом вставки
+void sortInsertion(Stack& s)
+{
+    if (!s.top || !s.top->next)
         return;
     Node* sorted = nullptr;
-    Node* cur = top;
+    Node* cur = s.top;
     while (cur)
     {
         Node* next = cur->next;
@@ -120,19 +200,19 @@ void sortInsertion(Node*& top)
         }
         cur = next;
     }
-    top = sorted;
+    s.top = sorted;
 }
 
 // Вывод стека
-void print(Node* top)
+void print(const Stack& s)
 {
-    cout << "Stack (вершина слева): ";
-    if (!top)
+    cout << "Stack (вершина слева, размер " << s.size << "): ";
+    if (!s.top)
     {
-        cout << "пусто\n";
+        cout << "пусто\n\n";
         return;
     }
-    Node* cur = top;
+    Node* cur = s.top;
     while (cur)
     {
         cout << cur->data;
@@ -144,21 +224,22 @@ void print(Node* top)
 }
 
 // Удаление всего стека
-void clear(Node*& top)
+void clear(Stack& s)
 {
-    while (top)
+    while (s.top)
     {
-        Node* temp = top;
-        top = top->next;
+        Node* temp = s.top;
+        s.top = s.top->next;
         delete temp;
     }
+    s.size = 0;
 }
 
 int main()
 {
     setlocale(LC_ALL, ".UTF8");
 
-    Node* top = nullptr;
+    Stack stack = createStack();
 
     int n;
     cout << "Введите количество узлов стека: ";
@@ -168,78 +249,71 @@ int main()
     {
         int temp;
         cin >> temp;
-        pushFront(top, temp);
+        pushFront(stack, temp);
     }
 
     cout << "Исходный стек: ";
-    print(top);
+    print(stack);
 
     int start;
     cout << "Введите значение узла, который будет добавлен в начало: ";
     cin >> start;
-    pushFront(top, start);
-    print(top);
+    pushFront(stack, start);
+    print(stack);
 
     int end;
     cout << "Введите значение узла, который будет добавлен в конец: ";
     cin >> end;
-    pushBack(top, end);
-    print(top);
+    pushBack(stack, end);
+    print(stack);
 
     int idx, valIdx;
     cout << "Введите индекс, по которому будет добавлен узел: ";
     cin >> idx;
-    cout << "\nВведите значение узла: ";
+    cout << "Введите значение узла: ";
     cin >> valIdx;
-    insertAt(top, idx, valIdx);
+    insertAt(stack, idx, valIdx);
     cout << "После добавления по индексу:\n";
-    print(top);
+    print(stack);
 
-    int afterIndex, afterValue;
-    cout << "Введите индекс узла, после которого будет добавлен ещё один узел: ";
-    cin >> afterIndex;
-    cout << "Введите значение узла, который будет добавлен: ";
+    int afterTarget, afterValue;
+    cout << "Введите значение узла, ПОСЛЕ которого будет добавлен новый узел: ";
+    cin >> afterTarget;
+    cout << "Введите значение нового узла: ";
     cin >> afterValue;
-    insertAfter(top, afterIndex, afterValue);
-    print(top);
+    insertAfterValue(stack, afterTarget, afterValue);
+    print(stack);
 
-    int beforeIndex, beforeValue;
-    cout << "Введите индекс узла, перед которым будет добавлен ещё один узел: ";
-    cin >> beforeIndex;
-    cout << "Введите значение узла, который будет добавлен: ";
+    int beforeTarget, beforeValue;
+    cout << "Введите значение узла, ПЕРЕД которым будет добавлен новый узел: ";
+    cin >> beforeTarget;
+    cout << "Введите значение нового узла: ";
     cin >> beforeValue;
-    insertAt(top, beforeIndex, beforeValue);
-    print(top);
+    insertBeforeValue(stack, beforeTarget, beforeValue);
+    print(stack);
 
-    int s_e;
-    int count_e;
-    cout << "Введите индекс узла, начиная с которого будут удалены несколько узлов: ";
-    cin >> s_e;
-    cout << "Введите количество узлов, которые будут удалены: ";
-    cin >> count_e;
-    for (int i = 0; i < count_e; i++)
-        removeAt(top, s_e);
+    // --- Добавление K элементов начиная с заданного индекса ---
+    int addIdx, kAdd;
+    cout << "Введите индекс, начиная с которого будут добавлены K элементов: ";
+    cin >> addIdx;
+    cout << "Введите количество K элементов для добавления: ";
+    cin >> kAdd;
+    addKFromIndex(stack, addIdx, kAdd);
+    print(stack);
 
-    print(top);
+    // --- Удаление K элементов начиная с заданного индекса ---
+    int remIdx, kRem;
+    cout << "Введите индекс, начиная с которого будут удалены K элементов: ";
+    cin >> remIdx;
+    cout << "Введите количество K элементов для удаления: ";
+    cin >> kRem;
+    removeKFromIndex(stack, remIdx, kRem);
+    print(stack);
 
-    int s_p;
-    int count_p;
-    cout << "Введите индекс узла, после которого будут добавлены ещё несколько узлов: ";
-    cin >> s_p;
-    cout << "Введите количество узлов, которые будут добавлены: ";
-    cin >> count_p;
-    for (int i = 0; i < count_p; i++)
-    {
-        int temp;
-        cout << "Введите значение узла, который будет добавлен: ";
-        cin >> temp;
-        insertAfter(top, s_p, temp);
-        s_p++;
-    }
-    print(top);
     cout << "Стек, отсортированный с помощью метода вставки: ";
-    sortInsertion(top);
-    print(top);
-    clear(top);
+    sortInsertion(stack);
+    print(stack);
+
+    clear(stack);
     return 0;
 }

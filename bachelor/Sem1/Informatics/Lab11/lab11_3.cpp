@@ -36,6 +36,7 @@ Queue createQueue()
     return q;
 }
 
+// Проверка очереди на пустоту
 bool isEmpty(const Queue& q)
 {
     return q.head == nullptr;
@@ -107,24 +108,6 @@ void insertAt(Queue& q, int index, int val)
     q.size++;
 }
 
-// Вставка после узла с заданным индексом
-void insertAfter(Queue& q, int index, int val)
-{
-    if (index < 0 || !q.head)
-        return;
-    Node* cur = q.head;
-    for (int i = 0; i < index && cur; i++)
-        cur = cur->next;
-    if (!cur)
-        return;
-    Node* newNode = createNode(val);
-    newNode->next = cur->next;
-    cur->next = newNode;
-    if (newNode->next == nullptr)
-        q.tail = newNode;
-    q.size++;
-}
-
 // Вставка ПОСЛЕ узла с заданным значением
 void insertAfterValue(Queue& q, int target, int val)
 {
@@ -179,9 +162,9 @@ void insertBeforeValue(Queue& q, int target, int val)
 // Удаление узла по индексу
 void removeAt(Queue& q, int index)
 {
-    if (!q.head)
+    if (!q.head || index < 0)
         return;
-    if (index <= 0)
+    if (index == 0)
     {
         int dummy;
         popFront(q, dummy);
@@ -201,31 +184,109 @@ void removeAt(Queue& q, int index)
     }
 }
 
-// Сортировка методом вставки (по возрастанию)
+// Удаление первого найденного элемента с заданным значением
+void removeByValue(Queue& q, int target)
+{
+    if (!q.head)
+    {
+        cout << "Очередь пуста!\n";
+        return;
+    }
+    if (q.head->data == target)
+    {
+        int dummy;
+        popFront(q, dummy);
+        return;
+    }
+    Node* cur = q.head;
+    while (cur->next && cur->next->data != target)
+        cur = cur->next;
+    if (cur->next)
+    {
+        Node* temp = cur->next;
+        cur->next = temp->next;
+        if (temp == q.tail)
+            q.tail = cur;
+        delete temp;
+        q.size--;
+    }
+    else
+    {
+        cout << "Элемент со значением " << target << " не найден!\n";
+    }
+}
+
+// Добавление K элементов, начиная с заданного индекса
+void addKFromIndex(Queue& q, int index, int k)
+{
+    for (int i = 0; i < k; i++)
+    {
+        int val;
+        cout << "Введите значение элемента " << i + 1 << ": ";
+        cin >> val;
+        insertAt(q, index + i, val);
+    }
+}
+
+// Удаление K элементов, начиная с заданного индекса
+void removeKFromIndex(Queue& q, int index, int k)
+{
+    for (int i = 0; i < k; i++)
+        removeAt(q, index);
+}
+
+// Вспомогательная функция вывода отсортированной части
+void printSortedList(Node* sorted, int step)
+{
+    cout << "шаг " << step << ": ";
+    while (sorted)
+    {
+        cout << sorted->data << " ";
+        sorted = sorted->next;
+    }
+    cout << "\n";
+}
+
+// Сортировка методом вставки с пошаговым выводом (по возрастанию)
 void sortInsertion(Queue& q)
 {
-    if (!q.head || !q.head->next)
+    if (!q.head)
         return;
-    Node* sorted = nullptr;
-    Node* cur = q.head;
+
+    int step = 1;
+    Node* sorted = q.head;
+    Node* cur = q.head->next;
+    sorted->next = nullptr;
+
+    printSortedList(sorted, step++);
+
     while (cur)
     {
         Node* next = cur->next;
-        if (!sorted || sorted->data >= cur->data)
+
+        if (sorted->data >= cur->data)
         {
             cur->next = sorted;
             sorted = cur;
+            printSortedList(sorted, step++);
         }
         else
         {
             Node* tmp = sorted;
             while (tmp->next && tmp->next->data < cur->data)
+            {
+                printSortedList(sorted, step++);
                 tmp = tmp->next;
+            }
+
             cur->next = tmp->next;
             tmp->next = cur;
+            printSortedList(sorted, step++);
         }
+
         cur = next;
     }
+
     q.head = sorted;
     // восстанавливаем tail
     q.tail = q.head;
@@ -288,6 +349,7 @@ int main()
     cout << "Исходная очередь:\n";
     print(queue);
 
+    // 1. Добавление в начало, конец, по индексу, после и перед значением
     int start;
     cout << "Введите значение узла, который будет добавлен в начало: ";
     cin >> start;
@@ -309,23 +371,6 @@ int main()
     cout << "После добавления по индексу:\n";
     print(queue);
 
-    int afterIndex, afterValue;
-    cout << "Введите индекс узла, после которого будет добавлен ещё один узел: ";
-    cin >> afterIndex;
-    cout << "Введите значение узла, который будет добавлен: ";
-    cin >> afterValue;
-    insertAfter(queue, afterIndex, afterValue);
-    print(queue);
-
-    int beforeIndex, beforeValue;
-    cout << "Введите индекс узла, перед которым будет добавлен ещё один узел: ";
-    cin >> beforeIndex;
-    cout << "Введите значение узла, который будет добавлен: ";
-    cin >> beforeValue;
-    insertAt(queue, beforeIndex, beforeValue);
-    print(queue);
-
-    // --- Вставка ПОСЛЕ и ПЕРЕД заданным значением ---
     int afterTarget, valAfterTarget;
     cout << "Введите значение узла, ПОСЛЕ которого будет добавлен новый узел: ";
     cin >> afterTarget;
@@ -341,35 +386,41 @@ int main()
     cin >> valBeforeTarget;
     insertBeforeValue(queue, beforeTarget, valBeforeTarget);
     print(queue);
-    // ------------------------------------------------
 
-    int s_e, count_e;
-    cout << "Введите индекс узла, начиная с которого будут удалены несколько узлов: ";
-    cin >> s_e;
-    cout << "Введите количество узлов, которые будут удалены: ";
-    cin >> count_e;
-    for (int i = 0; i < count_e; i++)
-        removeAt(queue, s_e);
-
+    // 2. Удаление элемента с заданным значением и по заданному индексу
+    int remVal;
+    cout << "Введите значение узла для удаления: ";
+    cin >> remVal;
+    removeByValue(queue, remVal);
     print(queue);
 
-    int s_p, count_p;
-    cout << "Введите индекс узла, после которого будут добавлены ещё несколько узлов: ";
-    cin >> s_p;
-    cout << "Введите количество узлов, которые будут добавлены: ";
-    cin >> count_p;
-    for (int i = 0; i < count_p; i++)
-    {
-        int temp;
-        cout << "Введите значение узла, который будет добавлен: ";
-        cin >> temp;
-        insertAfter(queue, s_p, temp);
-        s_p++;
-    }
+    int remSingleIdx;
+    cout << "Введите индекс узла для удаления: ";
+    cin >> remSingleIdx;
+    removeAt(queue, remSingleIdx);
     print(queue);
 
+    // 3. Добавление и удаление K элементов, начиная с заданного индекса
+    int addIdx, kAdd;
+    cout << "Введите индекс, начиная с которого будут добавлены K элементов: ";
+    cin >> addIdx;
+    cout << "Введите количество K элементов для добавления: ";
+    cin >> kAdd;
+    addKFromIndex(queue, addIdx, kAdd);
+    print(queue);
+
+    int remIdx, kRem;
+    cout << "Введите индекс, начиная с которого будут удалены K элементов: ";
+    cin >> remIdx;
+    cout << "Введите количество K элементов для удаления: ";
+    cin >> kRem;
+    removeKFromIndex(queue, remIdx, kRem);
+    print(queue);
+
+    // 4. Сортировка методом вставки с поэтапным выводом
     cout << "Очередь, отсортированная методом вставки:\n";
     sortInsertion(queue);
+    cout << "\nИтоговая очередь:\n";
     print(queue);
 
     clear(queue);

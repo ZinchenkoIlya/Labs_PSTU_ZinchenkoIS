@@ -9,6 +9,12 @@ struct SinglyNode
     SinglyNode* next;
 };
 
+// Структура-обёртка для управления односвязным списком
+struct SinglyList
+{
+    SinglyNode* head = nullptr;
+};
+
 // Структура узла двусвязного списка
 struct DoublyNode
 {
@@ -17,10 +23,24 @@ struct DoublyNode
     DoublyNode* prev;
 };
 
-// ==========================================================
-// ОДНОСВЯЗНЫЙ СПИСОК
-// ==========================================================
+// Структура-обёртка для управления двусвязным списком
+struct DoublyList
+{
+    DoublyNode* head = nullptr;
+    DoublyNode* tail = nullptr;
+};
 
+
+// ОДНОСВЯЗНЫЙ СПИСОК
+
+
+// Инициализация пустого односвязного списка
+void sInit(SinglyList& list)
+{
+    list.head = nullptr;
+}
+
+// Создание нового узла односвязного списка с заданным значением
 SinglyNode* createSinglyNode(int val)
 {
     SinglyNode* node = new SinglyNode;
@@ -29,35 +49,38 @@ SinglyNode* createSinglyNode(int val)
     return node;
 }
 
-void sPushBack(SinglyNode*& head, int val)
+// Добавление нового элемента в конец односвязного списка
+void sPushBack(SinglyList& list, int val)
 {
     SinglyNode* newNode = createSinglyNode(val);
-    if (head == nullptr)
+    if (list.head == nullptr)
     {
-        head = newNode;
+        list.head = newNode;
         return;
     }
-    SinglyNode* cur = head;
+    SinglyNode* cur = list.head;
     while (cur->next)
         cur = cur->next;
     cur->next = newNode;
 }
 
-void sPushFront(SinglyNode*& head, int val)
+// Добавление нового элемента в начало односвязного списка
+void sPushFront(SinglyList& list, int val)
 {
     SinglyNode* newNode = createSinglyNode(val);
-    newNode->next = head;
-    head = newNode;
+    newNode->next = list.head;
+    list.head = newNode;
 }
 
-void sInsertAt(SinglyNode*& head, int index, int val)
+// Вставка нового элемента в односвязный список по указанному индексу
+void sInsertAt(SinglyList& list, int index, int val)
 {
-    if (index <= 0 || head == nullptr)
+    if (index <= 0 || list.head == nullptr)
     {
-        sPushFront(head, val);
+        sPushFront(list, val);
         return;
     }
-    SinglyNode* cur = head;
+    SinglyNode* cur = list.head;
     for (int i = 0; i < index - 1 && cur->next; i++)
         cur = cur->next;
     SinglyNode* newNode = createSinglyNode(val);
@@ -65,16 +88,17 @@ void sInsertAt(SinglyNode*& head, int index, int val)
     cur->next = newNode;
 }
 
-void sInsertBefore(SinglyNode*& head, int target, int val)
+// Вставка нового элемента ПЕРЕД узлом с заданным значением (target)
+void sInsertBefore(SinglyList& list, int target, int val)
 {
-    if (!head)
+    if (!list.head)
         return;
-    if (head->data == target)
+    if (list.head->data == target)
     {
-        sPushFront(head, val);
+        sPushFront(list, val);
         return;
     }
-    SinglyNode* cur = head;
+    SinglyNode* cur = list.head;
     while (cur->next && cur->next->data != target)
         cur = cur->next;
     if (cur->next)
@@ -89,9 +113,10 @@ void sInsertBefore(SinglyNode*& head, int target, int val)
     }
 }
 
-void sInsertAfter(SinglyNode* head, int target, int val)
+// Вставка нового элемента ПОСЛЕ узла с заданным значением (target)
+void sInsertAfter(SinglyList& list, int target, int val)
 {
-    SinglyNode* cur = head;
+    SinglyNode* cur = list.head;
     while (cur && cur->data != target)
         cur = cur->next;
     if (cur)
@@ -106,18 +131,19 @@ void sInsertAfter(SinglyNode* head, int target, int val)
     }
 }
 
-void sRemoveAt(SinglyNode*& head, int index)
+// Удаление элемента из односвязного списка по указанному индексу
+void sRemoveAt(SinglyList& list, int index)
 {
-    if (!head || index < 0)
+    if (!list.head || index < 0)
         return;
     if (index == 0)
     {
-        SinglyNode* temp = head;
-        head = head->next;
+        SinglyNode* temp = list.head;
+        list.head = list.head->next;
         delete temp;
         return;
     }
-    SinglyNode* cur = head;
+    SinglyNode* cur = list.head;
     for (int i = 0; i < index - 1 && cur; i++)
         cur = cur->next;
     if (cur && cur->next)
@@ -128,76 +154,116 @@ void sRemoveAt(SinglyNode*& head, int index)
     }
 }
 
-// Добавить K элементов, начиная с индекса (с вводом от пользователя)
-void sAddKFromIndex(SinglyNode*& head, int index, int k)
+// Добавление K элементов с клавиатуры, начиная с указанного индекса
+void sAddKFromIndex(SinglyList& list, int index, int k)
 {
     for (int i = 0; i < k; i++)
     {
         int val;
         cout << "Введите значение " << i + 1 << "-го добавляемого элемента: ";
         cin >> val;
-        sInsertAt(head, index + i, val);
+        sInsertAt(list, index + i, val);
     }
 }
 
-void sRemoveKFromIndex(SinglyNode*& head, int index, int k)
+// Удаление K элементов подряд, начиная с указанного индекса
+void sRemoveKFromIndex(SinglyList& list, int index, int k)
 {
     for (int i = 0; i < k; i++)
-        sRemoveAt(head, index);
+        sRemoveAt(list, index);
 }
 
-void sSortInsertion(SinglyNode*& head)
+// Вывод текущего состояния отсортированной части односвязного списка на конкретном шаге
+void sPrintSortedPart(SinglyNode* start, int step)
 {
-    if (!head || !head->next)
+    cout << "шаг " << step << ": отсортированная часть -> ";
+    while (start)
+    {
+        cout << start->data << " ";
+        start = start->next;
+    }
+    cout << "\n";
+}
+
+// Сортировка односвязного списка методом вставки (по возрастанию) с пошаговым выводом
+void sSortInsertion(SinglyList& list)
+{
+    if (!list.head)
         return;
-    SinglyNode* sorted = nullptr;
-    SinglyNode* cur = head;
+
+    int step = 1;
+    SinglyNode* sorted = list.head;
+    SinglyNode* cur = list.head->next;
+    sorted->next = nullptr;
+
+    sPrintSortedPart(sorted, step++);
+
     while (cur)
     {
         SinglyNode* next = cur->next;
-        if (!sorted || sorted->data >= cur->data)
+        if (sorted->data >= cur->data)
         {
+            sPrintSortedPart(sorted, step++);
             cur->next = sorted;
             sorted = cur;
+            sPrintSortedPart(sorted, step++);
         }
         else
         {
             SinglyNode* tmp = sorted;
             while (tmp->next && tmp->next->data < cur->data)
+            {
+                sPrintSortedPart(tmp->next, step++);
                 tmp = tmp->next;
+            }
+            if (tmp->next)
+                sPrintSortedPart(tmp->next, step++);
+
             cur->next = tmp->next;
             tmp->next = cur;
+            sPrintSortedPart(cur, step++);
         }
         cur = next;
     }
-    head = sorted;
+    list.head = sorted;
 }
 
-void sPrint(SinglyNode* head)
+// Вывод всех элементов односвязного списка на экран
+void sPrint(const SinglyList& list)
 {
+    SinglyNode* cur = list.head;
     cout << "Singly: ";
-    while (head)
+    while (cur)
     {
-        cout << head->data << " -> ";
-        head = head->next;
+        cout << cur->data << " -> ";
+        cur = cur->next;
     }
     cout << "nullptr\n";
 }
 
-void sClear(SinglyNode*& head)
+// Полная очистка односвязного списка и освобождение выделенной памяти
+void sClear(SinglyList& list)
 {
-    while (head)
+    while (list.head)
     {
-        SinglyNode* temp = head;
-        head = head->next;
+        SinglyNode* temp = list.head;
+        list.head = list.head->next;
         delete temp;
     }
 }
 
-// ==========================================================
-// ДВУСВЯЗНЫЙ СПИСОК
-// ==========================================================
 
+// ДВУСВЯЗНЫЙ СПИСОК
+
+
+// Инициализация пустого двусвязного списка
+void dInit(DoublyList& list)
+{
+    list.head = nullptr;
+    list.tail = nullptr;
+}
+
+// Создание нового узла двусвязного списка с заданным значением
 DoublyNode* createDoublyNode(int val)
 {
     DoublyNode* node = new DoublyNode;
@@ -207,45 +273,48 @@ DoublyNode* createDoublyNode(int val)
     return node;
 }
 
-void dPushBack(DoublyNode*& head, DoublyNode*& tail, int val)
+// Добавление нового элемента в конец двусвязного списка
+void dPushBack(DoublyList& list, int val)
 {
     DoublyNode* newNode = createDoublyNode(val);
-    if (!head)
+    if (!list.head)
     {
-        head = tail = newNode;
+        list.head = list.tail = newNode;
         return;
     }
-    tail->next = newNode;
-    newNode->prev = tail;
-    tail = newNode;
+    list.tail->next = newNode;
+    newNode->prev = list.tail;
+    list.tail = newNode;
 }
 
-void dPushFront(DoublyNode*& head, DoublyNode*& tail, int val)
+// Добавление нового элемента в начало двусвязного списка
+void dPushFront(DoublyList& list, int val)
 {
     DoublyNode* newNode = createDoublyNode(val);
-    if (!head)
+    if (!list.head)
     {
-        head = tail = newNode;
+        list.head = list.tail = newNode;
         return;
     }
-    newNode->next = head;
-    head->prev = newNode;
-    head = newNode;
+    newNode->next = list.head;
+    list.head->prev = newNode;
+    list.head = newNode;
 }
 
-void dInsertAt(DoublyNode*& head, DoublyNode*& tail, int index, int val)
+// Вставка нового элемента в двусвязный список по указанному индексу
+void dInsertAt(DoublyList& list, int index, int val)
 {
-    if (index <= 0 || !head)
+    if (index <= 0 || !list.head)
     {
-        dPushFront(head, tail, val);
+        dPushFront(list, val);
         return;
     }
-    DoublyNode* cur = head;
+    DoublyNode* cur = list.head;
     for (int i = 0; i < index && cur; i++)
         cur = cur->next;
     if (!cur)
     {
-        dPushBack(head, tail, val);
+        dPushBack(list, val);
         return;
     }
     DoublyNode* newNode = createDoublyNode(val);
@@ -256,9 +325,10 @@ void dInsertAt(DoublyNode*& head, DoublyNode*& tail, int index, int val)
     cur->prev = newNode;
 }
 
-void dInsertBefore(DoublyNode*& head, DoublyNode*& tail, int target, int val)
+// Вставка нового элемента ПЕРЕД узлом с заданным значением (target)
+void dInsertBefore(DoublyList& list, int target, int val)
 {
-    DoublyNode* cur = head;
+    DoublyNode* cur = list.head;
     while (cur && cur->data != target)
         cur = cur->next;
     if (!cur)
@@ -266,9 +336,9 @@ void dInsertBefore(DoublyNode*& head, DoublyNode*& tail, int target, int val)
         cout << "Элемент " << target << " не найден!\n";
         return;
     }
-    if (cur == head)
+    if (cur == list.head)
     {
-        dPushFront(head, tail, val);
+        dPushFront(list, val);
         return;
     }
     DoublyNode* newNode = createDoublyNode(val);
@@ -278,9 +348,10 @@ void dInsertBefore(DoublyNode*& head, DoublyNode*& tail, int target, int val)
     cur->prev = newNode;
 }
 
-void dInsertAfter(DoublyNode*& head, DoublyNode*& tail, int target, int val)
+// Вставка нового элемента ПОСЛЕ узла с заданным значением (target)
+void dInsertAfter(DoublyList& list, int target, int val)
 {
-    DoublyNode* cur = head;
+    DoublyNode* cur = list.head;
     while (cur && cur->data != target)
         cur = cur->next;
     if (!cur)
@@ -288,9 +359,9 @@ void dInsertAfter(DoublyNode*& head, DoublyNode*& tail, int target, int val)
         cout << "Элемент " << target << " не найден!\n";
         return;
     }
-    if (cur == tail)
+    if (cur == list.tail)
     {
-        dPushBack(head, tail, val);
+        dPushBack(list, val);
         return;
     }
     DoublyNode* newNode = createDoublyNode(val);
@@ -300,27 +371,28 @@ void dInsertAfter(DoublyNode*& head, DoublyNode*& tail, int target, int val)
     cur->next = newNode;
 }
 
-void dRemoveAt(DoublyNode*& head, DoublyNode*& tail, int index)
+// Удаление элемента из двусвязного списка по указанному индексу
+void dRemoveAt(DoublyList& list, int index)
 {
     if (index < 0)
         return;
-    DoublyNode* cur = head;
+    DoublyNode* cur = list.head;
     for (int i = 0; i < index && cur; i++)
         cur = cur->next;
     if (!cur)
         return;
-    if (cur == head)
+    if (cur == list.head)
     {
-        head = cur->next;
-        if (head)
-            head->prev = nullptr;
+        list.head = cur->next;
+        if (list.head)
+            list.head->prev = nullptr;
         else
-            tail = nullptr;
+            list.tail = nullptr;
     }
-    else if (cur == tail)
+    else if (cur == list.tail)
     {
-        tail = cur->prev;
-        tail->next = nullptr;
+        list.tail = cur->prev;
+        list.tail->next = nullptr;
     }
     else
     {
@@ -330,98 +402,133 @@ void dRemoveAt(DoublyNode*& head, DoublyNode*& tail, int index)
     delete cur;
 }
 
-// Добавить K элементов с индекса (с вводом от пользователя)
-void dAddKFromIndex(DoublyNode*& head, DoublyNode*& tail, int index, int k)
+// Добавление K элементов с клавиатуры, начиная с указанного индекса
+void dAddKFromIndex(DoublyList& list, int index, int k)
 {
     for (int i = 0; i < k; i++)
     {
         int val;
         cout << "Введите значение " << i + 1 << "-го добавляемого элемента: ";
         cin >> val;
-        dInsertAt(head, tail, index + i, val);
+        dInsertAt(list, index + i, val);
     }
 }
 
-void dRemoveKFromIndex(DoublyNode*& head, DoublyNode*& tail, int index, int k)
+// Удаление K элементов подряд, начиная с указанного индекса
+void dRemoveKFromIndex(DoublyList& list, int index, int k)
 {
     for (int i = 0; i < k; i++)
-        dRemoveAt(head, tail, index);
+        dRemoveAt(list, index);
 }
 
-void dSortInsertion(DoublyNode*& head, DoublyNode*& tail)
+// Вывод текущего состояния отсортированной части двусвязного списка на конкретном шаге
+void dPrintSortedPart(DoublyNode* start, int step)
 {
-    if (!head || !head->next)
+    cout << "шаг " << step << ": отсортированная часть -> ";
+    while (start)
+    {
+        cout << start->data << " ";
+        start = start->next;
+    }
+    cout << "\n";
+}
+
+// Сортировка двусвязного списка методом вставки (по возрастанию) с пошаговым выводом
+void dSortInsertion(DoublyList& list)
+{
+    if (!list.head)
         return;
-    DoublyNode* sorted = nullptr;
-    DoublyNode* cur = head;
+
+    int step = 1;
+    DoublyNode* sorted = list.head;
+    DoublyNode* cur = list.head->next;
+    sorted->next = nullptr;
+    sorted->prev = nullptr;
+
+    dPrintSortedPart(sorted, step++);
+
     while (cur)
     {
         DoublyNode* next = cur->next;
-        if (!sorted || sorted->data >= cur->data)
+        if (sorted->data >= cur->data)
         {
+            dPrintSortedPart(sorted, step++);
             cur->next = sorted;
             cur->prev = nullptr;
-            if (sorted)
-                sorted->prev = cur;
+            sorted->prev = cur;
             sorted = cur;
+            dPrintSortedPart(sorted, step++);
         }
         else
         {
             DoublyNode* tmp = sorted;
             while (tmp->next && tmp->next->data < cur->data)
+            {
+                dPrintSortedPart(tmp->next, step++);
                 tmp = tmp->next;
+            }
+            if (tmp->next)
+                dPrintSortedPart(tmp->next, step++);
+
             cur->next = tmp->next;
             cur->prev = tmp;
             if (tmp->next)
                 tmp->next->prev = cur;
             tmp->next = cur;
+            dPrintSortedPart(cur, step++);
         }
         cur = next;
     }
-    head = sorted;
-    DoublyNode* t = head;
+    list.head = sorted;
+    DoublyNode* t = list.head;
     while (t && t->next)
         t = t->next;
-    tail = t;
+    list.tail = t;
 }
 
-void dPrint(DoublyNode* head)
+// Вывод всех элементов двусвязного списка на экран (от начала к концу)
+void dPrint(const DoublyList& list)
 {
+    DoublyNode* cur = list.head;
     cout << "Doubly: nullptr";
-    while (head)
+    while (cur)
     {
-        cout << " <- " << head->data << " -> ";
-        head = head->next;
+        cout << " <- " << cur->data << " -> ";
+        cur = cur->next;
     }
     cout << "nullptr\n";
 }
 
-void dClear(DoublyNode*& head, DoublyNode*& tail)
+// Полная очистка двусвязного списка и освобождение выделенной памяти
+void dClear(DoublyList& list)
 {
-    while (head)
+    while (list.head)
     {
-        DoublyNode* temp = head;
-        head = head->next;
+        DoublyNode* temp = list.head;
+        list.head = list.head->next;
         delete temp;
     }
-    tail = nullptr;
+    list.tail = nullptr;
 }
 
+// Вывод форматированного заголовка для текущего задания
 void taskHeader(const char* label, const char* description)
 {
     cout << "\n--- " << label << ": " << description << " ---\n";
 }
 
+// Главная функция: последовательная демонстрация всех операций над списками
 int main()
 {
     setlocale(LC_ALL, ".UTF8");
     int n, val, index, target, k;
 
-    cout << "=============================================\n";
+    cout << "-------------------------------------------\n";
     cout << "             ОДНОСВЯЗНЫЙ СПИСОК              \n";
-    cout << "=============================================\n";
+    cout << "-------------------------------------------\n";
 
-    SinglyNode* sHead = nullptr;
+    SinglyList sList;
+    sInit(sList);
 
     taskHeader("Задание 1", "Создание односвязного списка");
     cout << "Введите количество начальных элементов: ";
@@ -430,65 +537,65 @@ int main()
     {
         cout << "Элемент [" << i << "]: ";
         cin >> val;
-        sPushBack(sHead, val);
+        sPushBack(sList, val);
     }
-    sPrint(sHead);
+    sPrint(sList);
 
     taskHeader("Задание 2", "Добавление в начало, конец и по индексу");
     cout << "Введите число для добавления в начало: ";
     cin >> val;
-    sPushFront(sHead, val);
-    sPrint(sHead);
+    sPushFront(sList, val);
+    sPrint(sList);
 
     cout << "Введите число для добавления в конец: ";
     cin >> val;
-    sPushBack(sHead, val);
-    sPrint(sHead);
+    sPushBack(sList, val);
+    sPrint(sList);
 
     cout << "Введите индекс и число для вставки (через пробел): ";
     cin >> index >> val;
-    sInsertAt(sHead, index, val);
-    sPrint(sHead);
+    sInsertAt(sList, index, val);
+    sPrint(sList);
 
     taskHeader("Задание 3", "Добавление перед/после заданного элемента");
     cout << "Введите элемент, ПЕРЕД которым вставить, и новое значение: ";
     cin >> target >> val;
-    sInsertBefore(sHead, target, val);
-    sPrint(sHead);
+    sInsertBefore(sList, target, val);
+    sPrint(sList);
 
     cout << "Введите элемент, ПОСЛЕ которого вставить, и новое значение: ";
     cin >> target >> val;
-    sInsertAfter(sHead, target, val);
-    sPrint(sHead);
+    sInsertAfter(sList, target, val);
+    sPrint(sList);
 
     taskHeader("Задание 4", "Добавление/удаление K элементов с заданного индекса");
     cout << "Введите индекс и количество (K) элементов для добавления: ";
     cin >> index >> k;
-    sAddKFromIndex(sHead, index, k);
-    sPrint(sHead);
+    sAddKFromIndex(sList, index, k);
+    sPrint(sList);
 
     cout << "Введите индекс и количество (K) элементов для удаления: ";
     cin >> index >> k;
-    sRemoveKFromIndex(sHead, index, k);
-    sPrint(sHead);
+    sRemoveKFromIndex(sList, index, k);
+    sPrint(sList);
 
     taskHeader("Задание 6", "Сортировка методом вставки (по возрастанию)");
     cout << "До сортировки:\n";
-    sPrint(sHead);
-    sSortInsertion(sHead);
+    sPrint(sList);
+    sSortInsertion(sList);
     cout << "После сортировки:\n";
-    sPrint(sHead);
+    sPrint(sList);
 
     taskHeader("Задание 7", "Удаление списка");
-    sClear(sHead);
-    cout << "Список очищен. head = " << (sHead == nullptr ? "nullptr" : "не nullptr") << "\n";
+    sClear(sList);
+    cout << "Список очищен. head = " << (sList.head == nullptr ? "nullptr" : "не nullptr") << "\n";
 
-    cout << "\n=============================================\n";
+    cout << "\n-------------------------------------------\n";
     cout << "              ДВУСВЯЗНЫЙ СПИСОК              \n";
-    cout << "=============================================\n";
+    cout << "-------------------------------------------\n";
 
-    DoublyNode* dHead = nullptr;
-    DoublyNode* dTail = nullptr;
+    DoublyList dList;
+    dInit(dList);
 
     taskHeader("Задание 1", "Создание двусвязного списка");
     cout << "Введите количество начальных элементов: ";
@@ -497,58 +604,58 @@ int main()
     {
         cout << "Элемент [" << i << "]: ";
         cin >> val;
-        dPushBack(dHead, dTail, val);
+        dPushBack(dList, val);
     }
-    dPrint(dHead);
+    dPrint(dList);
 
     taskHeader("Задание 2", "Добавление в начало, конец и по индексу");
     cout << "Введите число для добавления в начало: ";
     cin >> val;
-    dPushFront(dHead, dTail, val);
-    dPrint(dHead);
+    dPushFront(dList, val);
+    dPrint(dList);
 
     cout << "Введите число для добавления в конец: ";
     cin >> val;
-    dPushBack(dHead, dTail, val);
-    dPrint(dHead);
+    dPushBack(dList, val);
+    dPrint(dList);
 
     cout << "Введите индекс и число для вставки (через пробел): ";
     cin >> index >> val;
-    dInsertAt(dHead, dTail, index, val);
-    dPrint(dHead);
+    dInsertAt(dList, index, val);
+    dPrint(dList);
 
     taskHeader("Задание 3", "Добавление перед/после заданного элемента");
     cout << "Введите элемент, ПЕРЕД которым вставить, и новое значение: ";
     cin >> target >> val;
-    dInsertBefore(dHead, dTail, target, val);
-    dPrint(dHead);
+    dInsertBefore(dList, target, val);
+    dPrint(dList);
 
     cout << "Введите элемент, ПОСЛЕ которого вставить, и новое значение: ";
     cin >> target >> val;
-    dInsertAfter(dHead, dTail, target, val);
-    dPrint(dHead);
+    dInsertAfter(dList, target, val);
+    dPrint(dList);
 
     taskHeader("Задание 4", "Добавление/удаление K элементов с заданного индекса");
     cout << "Введите индекс и количество (K) элементов для добавления: ";
     cin >> index >> k;
-    dAddKFromIndex(dHead, dTail, index, k);
-    dPrint(dHead);
+    dAddKFromIndex(dList, index, k);
+    dPrint(dList);
 
     cout << "Введите индекс и количество (K) элементов для удаления: ";
     cin >> index >> k;
-    dRemoveKFromIndex(dHead, dTail, index, k);
-    dPrint(dHead);
+    dRemoveKFromIndex(dList, index, k);
+    dPrint(dList);
 
     taskHeader("Задание 6", "Сортировка методом вставки (по возрастанию)");
     cout << "До сортировки:\n";
-    dPrint(dHead);
-    dSortInsertion(dHead, dTail);
+    dPrint(dList);
+    dSortInsertion(dList);
     cout << "После сортировки:\n";
-    dPrint(dHead);
+    dPrint(dList);
 
     taskHeader("Задание 7", "Удаление списка");
-    dClear(dHead, dTail);
-    cout << "Список очищен. head = " << (dHead == nullptr ? "nullptr" : "не nullptr") << "\n";
+    dClear(dList);
+    cout << "Список очищен. head = " << (dList.head == nullptr ? "nullptr" : "не nullptr") << "\n";
 
     return 0;
 }

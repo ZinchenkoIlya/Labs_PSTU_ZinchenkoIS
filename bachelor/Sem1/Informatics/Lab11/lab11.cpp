@@ -88,7 +88,7 @@ void sInsertAt(SinglyList& list, int index, int val)
     cur->next = newNode;
 }
 
-// Вставка нового элемента ПЕРЕД узлом с заданным значением (target)
+// Вставка нового элемента ПЕРЕД узлом с заданным значением
 void sInsertBefore(SinglyList& list, int target, int val)
 {
     if (!list.head)
@@ -113,7 +113,7 @@ void sInsertBefore(SinglyList& list, int target, int val)
     }
 }
 
-// Вставка нового элемента ПОСЛЕ узла с заданным значением (target)
+// Вставка нового элемента ПОСЛЕ узла с заданным значением
 void sInsertAfter(SinglyList& list, int target, int val)
 {
     SinglyNode* cur = list.head;
@@ -151,6 +151,36 @@ void sRemoveAt(SinglyList& list, int index)
         SinglyNode* temp = cur->next;
         cur->next = temp->next;
         delete temp;
+    }
+}
+
+// Удаление первого найденного элемента с заданным значением
+void sRemoveByValue(SinglyList& list, int target)
+{
+    if (!list.head)
+    {
+        cout << "Список пуст!\n";
+        return;
+    }
+    if (list.head->data == target)
+    {
+        SinglyNode* temp = list.head;
+        list.head = list.head->next;
+        delete temp;
+        return;
+    }
+    SinglyNode* cur = list.head;
+    while (cur->next && cur->next->data != target)
+        cur = cur->next;
+    if (cur->next)
+    {
+        SinglyNode* temp = cur->next;
+        cur->next = temp->next;
+        delete temp;
+    }
+    else
+    {
+        cout << "Элемент " << target << " не найден!\n";
     }
 }
 
@@ -325,7 +355,7 @@ void dInsertAt(DoublyList& list, int index, int val)
     cur->prev = newNode;
 }
 
-// Вставка нового элемента ПЕРЕД узлом с заданным значением (target)
+// Вставка нового элемента ПЕРЕД узлом с заданным значением
 void dInsertBefore(DoublyList& list, int target, int val)
 {
     DoublyNode* cur = list.head;
@@ -348,7 +378,7 @@ void dInsertBefore(DoublyList& list, int target, int val)
     cur->prev = newNode;
 }
 
-// Вставка нового элемента ПОСЛЕ узла с заданным значением (target)
+// Вставка нового элемента ПОСЛЕ узла с заданным значением
 void dInsertAfter(DoublyList& list, int target, int val)
 {
     DoublyNode* cur = list.head;
@@ -381,6 +411,38 @@ void dRemoveAt(DoublyList& list, int index)
         cur = cur->next;
     if (!cur)
         return;
+    if (cur == list.head)
+    {
+        list.head = cur->next;
+        if (list.head)
+            list.head->prev = nullptr;
+        else
+            list.tail = nullptr;
+    }
+    else if (cur == list.tail)
+    {
+        list.tail = cur->prev;
+        list.tail->next = nullptr;
+    }
+    else
+    {
+        cur->prev->next = cur->next;
+        cur->next->prev = cur->prev;
+    }
+    delete cur;
+}
+
+// Удаление первого найденного элемента с заданным значением
+void dRemoveByValue(DoublyList& list, int target)
+{
+    DoublyNode* cur = list.head;
+    while (cur && cur->data != target)
+        cur = cur->next;
+    if (!cur)
+    {
+        cout << "Элемент " << target << " не найден!\n";
+        return;
+    }
     if (cur == list.head)
     {
         list.head = cur->next;
@@ -579,6 +641,17 @@ int main()
     sRemoveKFromIndex(sList, index, k);
     sPrint(sList);
 
+    taskHeader("Задание 5", "Удаление элемента по значению и по индексу");
+    cout << "Введите значение элемента для удаления: ";
+    cin >> target;
+    sRemoveByValue(sList, target);
+    sPrint(sList);
+
+    cout << "Введите индекс элемента для удаления: ";
+    cin >> index;
+    sRemoveAt(sList, index);
+    sPrint(sList);
+
     taskHeader("Задание 6", "Сортировка методом вставки (по возрастанию)");
     cout << "До сортировки:\n";
     sPrint(sList);
@@ -644,6 +717,17 @@ int main()
     cout << "Введите индекс и количество (K) элементов для удаления: ";
     cin >> index >> k;
     dRemoveKFromIndex(dList, index, k);
+    dPrint(dList);
+
+    taskHeader("Задание 5", "Удаление элемента по значению и по индексу");
+    cout << "Введите значение элемента для удаления: ";
+    cin >> target;
+    dRemoveByValue(dList, target);
+    dPrint(dList);
+
+    cout << "Введите индекс элемента для удаления: ";
+    cin >> index;
+    dRemoveAt(dList, index);
     dPrint(dList);
 
     taskHeader("Задание 6", "Сортировка методом вставки (по возрастанию)");

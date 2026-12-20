@@ -34,6 +34,7 @@ Stack createStack()
     return s;
 }
 
+// Проверка стека на пустоту
 bool isEmpty(const Stack& s)
 {
     return s.top == nullptr;
@@ -156,6 +157,38 @@ void removeAt(Stack& s, int index)
     }
 }
 
+// Удаление первого найденного элемента с заданным значением
+void removeByValue(Stack& s, int target)
+{
+    if (!s.top)
+    {
+        cout << "Стек пуст!\n";
+        return;
+    }
+    if (s.top->data == target)
+    {
+        Node* temp = s.top;
+        s.top = s.top->next;
+        delete temp;
+        s.size--;
+        return;
+    }
+    Node* cur = s.top;
+    while (cur->next && cur->next->data != target)
+        cur = cur->next;
+    if (cur->next)
+    {
+        Node* temp = cur->next;
+        cur->next = temp->next;
+        delete temp;
+        s.size--;
+    }
+    else
+    {
+        cout << "Элемент со значением " << target << " не найден!\n";
+    }
+}
+
 // Добавить K элементов, начиная с заданного индекса
 void addKFromIndex(Stack& s, int index, int k)
 {
@@ -175,29 +208,55 @@ void removeKFromIndex(Stack& s, int index, int k)
         removeAt(s, index);
 }
 
-// Сортировка методом вставки
+// Вспомогательная функция вывода отсортированной части
+void printSortedList(Node* sorted, int step)
+{
+    cout << "шаг " << step << ": ";
+    while (sorted)
+    {
+        cout << sorted->data << " ";
+        sorted = sorted->next;
+    }
+    cout << "\n";
+}
+
+// Сортировка методом вставки с пошаговым выводом
 void sortInsertion(Stack& s)
 {
-    if (!s.top || !s.top->next)
+    if (!s.top)
         return;
-    Node* sorted = nullptr;
-    Node* cur = s.top;
+
+    int step = 1;
+    Node* sorted = s.top;
+    Node* cur = s.top->next;
+    sorted->next = nullptr;
+
+    printSortedList(sorted, step++);
+
     while (cur)
     {
         Node* next = cur->next;
-        if (!sorted || sorted->data >= cur->data)
+
+        if (sorted->data >= cur->data)
         {
             cur->next = sorted;
             sorted = cur;
+            printSortedList(sorted, step++);
         }
         else
         {
             Node* tmp = sorted;
             while (tmp->next && tmp->next->data < cur->data)
+            {
+                printSortedList(sorted, step++);
                 tmp = tmp->next;
+            }
+
             cur->next = tmp->next;
             tmp->next = cur;
+            printSortedList(sorted, step++);
         }
+
         cur = next;
     }
     s.top = sorted;
@@ -252,9 +311,10 @@ int main()
         pushFront(stack, temp);
     }
 
-    cout << "Исходный стек: ";
+    cout << "Исходный стек:\n";
     print(stack);
 
+    // 1. Добавление в начало, конец, по индексу, после и перед значением
     int start;
     cout << "Введите значение узла, который будет добавлен в начало: ";
     cin >> start;
@@ -292,7 +352,20 @@ int main()
     insertBeforeValue(stack, beforeTarget, beforeValue);
     print(stack);
 
-    // --- Добавление K элементов начиная с заданного индекса ---
+    // 2. Удаление элемента с заданным значением и по заданному индексу
+    int remVal;
+    cout << "Введите значение узла для удаления: ";
+    cin >> remVal;
+    removeByValue(stack, remVal);
+    print(stack);
+
+    int remSingleIdx;
+    cout << "Введите индекс узла для удаления: ";
+    cin >> remSingleIdx;
+    removeAt(stack, remSingleIdx);
+    print(stack);
+
+    // 3. Добавление и удаление K элементов, начиная с заданного индекса
     int addIdx, kAdd;
     cout << "Введите индекс, начиная с которого будут добавлены K элементов: ";
     cin >> addIdx;
@@ -301,7 +374,6 @@ int main()
     addKFromIndex(stack, addIdx, kAdd);
     print(stack);
 
-    // --- Удаление K элементов начиная с заданного индекса ---
     int remIdx, kRem;
     cout << "Введите индекс, начиная с которого будут удалены K элементов: ";
     cin >> remIdx;
@@ -310,8 +382,10 @@ int main()
     removeKFromIndex(stack, remIdx, kRem);
     print(stack);
 
-    cout << "Стек, отсортированный с помощью метода вставки: ";
+    // 4. Сортировка методом вставки с поэтапным выводом
+    cout << "Сортировка стека методом вставки:\n";
     sortInsertion(stack);
+    cout << "\nОтсортированный стек:\n";
     print(stack);
 
     clear(stack);

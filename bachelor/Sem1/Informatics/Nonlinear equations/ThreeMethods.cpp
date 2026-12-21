@@ -3,10 +3,8 @@
 #include <iomanip>
 using namespace std;
 
-typedef double (*Func)(double);
-
 // Уравнение: 0.25*x^3 + x - 1.2502 = 0
-double F(double x) 
+double F(double x)
 {
     return 0.25*x*x*x + x - 1.2502;
 }
@@ -23,23 +21,23 @@ double ddF(double x)
     return 1.5*x;
 }
 
-//       Метод половинного деления
-double bisection(Func func, double a, double b, double eps)
+// Метод половинного деления
+double bisection(double a, double b, double eps)
 {
     int n = 0;
     double c;
     cout << "\n\nМетод половинного деления\n";
     cout << setw(3) << "n" << setw(12) << "a" << setw(12) << "b"
          << setw(12) << "c" << setw(14) << "F(c)" << setw(12) << "b-a" << "\n";
-    while ((b - a) > eps) 
+    while ((b - a) > eps)
     {
         c = (a + b) / 2.0;
         n++;
         cout << setw(3) << n << setw(12) << fixed << a
              << setw(12) << b << setw(12) << c
-             << setw(14) << func(c)
+             << setw(14) << F(c)
              << setw(12) << (b - a) << "\n";
-        if (func(a) * func(c) < 0)
+        if (F(a) * F(c) < 0)
             b = c;
         else
             a = c;
@@ -47,60 +45,60 @@ double bisection(Func func, double a, double b, double eps)
     return (a + b) / 2.0;
 }
 
-//        Метод Ньютона 
-double newton(Func func, Func df, double x0, double eps) 
+// Метод Ньютона
+double newton(double x0, double eps)
 {
     int n = 0;
     double x1;
-    bool f = false;                 
+    bool f = false;
     cout << "\n\nМетод Ньютона\n";
     cout << setw(3) << "n" << setw(12) << "x_n" << setw(14) << "F(x_n)"
          << setw(14) << "F'(x_n)" << setw(12) << "x_{n+1}" << setw(14) << "|dx|" << "\n";
-    do 
+    do
     {
-        x1 = x0 - func(x0) / df(x0);
+        x1 = x0 - F(x0) / dF(x0);
         n++;
         cout << setw(3) << n << setw(12) << fixed << x0
-             << setw(14) << func(x0)
-             << setw(14) << df(x0)
+             << setw(14) << F(x0)
+             << setw(14) << dF(x0)
              << setw(12) << x1
              << setw(14) << fabs(x1 - x0) << "\n";
-        if (fabs(x1 - x0) < eps) 
-            f = true;               
+        if (fabs(x1 - x0) < eps)
+            f = true;
         else
             x0 = x1;
-    } 
-    while (!f);                     
+    }
+    while (!f);
     return x1;
 }
 
-//       Метод итераций
-double iteration(Func func, double x0, double lambda, double eps) 
+// Метод итераций
+double iteration(double x0, double lambda, double eps)
 {
     int n = 0;
     double x1;
-    bool f = false;                 
+    bool f = false;
     cout << "\n\nМетод итераций\n";
     cout << "lambda = " << lambda << "\n";
     cout << setw(3) << "n" << setw(12) << "x_n" << setw(14) << "phi(x_n)"
          << setw(14) << "|x_{n+1}-x_n|" << "\n";
-    do 
+    do
     {
-        x1 = x0 + lambda * func(x0);
+        x1 = x0 + lambda * F(x0);
         n++;
         cout << setw(3) << n << setw(12) << fixed << x0
              << setw(14) << setprecision(8) << x1
              << setw(14) << fabs(x1 - x0) << "\n";
-        if (fabs(x1 - x0) < eps) 
-            f = true;              
+        if (fabs(x1 - x0) < eps)
+            f = true;
         else
             x0 = x1;
-    } 
-    while (!f);                     
+    }
+    while (!f);
     return x1;
 }
 
-int main() 
+int main()
 {
     setlocale(LC_ALL, ".UTF8");
     double a = 0.0, b = 2.0, eps = 0.0001;
@@ -111,11 +109,13 @@ int main()
     cout << "F(a) = " << F(a) << ", F(b) = " << F(b)
          << "  => F(a)*F(b) < 0, корень существует\n";
 
-    double xBis = bisection(F, a, b, eps);
-    double x0 = b; 
-    double xNew = newton(F, dF, x0, eps);
+    double xBis = bisection(a, b, eps);
+
+    double x0 = b;
+    double xNew = newton(x0, eps);
+
     double lambda = -0.25;
-    double xIter = iteration(F, 1.0, lambda, eps);
+    double xIter = iteration(1.0, lambda, eps);
 
     cout << fixed;
     cout << "\n\nРезультаты\n";
